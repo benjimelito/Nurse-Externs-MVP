@@ -1,0 +1,60 @@
+# CodeQL Workflow Configuration Summary:
+# ---------------------------------
+# This workflow enables automated CodeQL analysis for this repository.
+# It ensures that the codebase is continuously scanned for security vulnerabilities 
+# and quality issues using GitHub's CodeQL engine.
+#
+# Key Benefits:
+# - Identifies potential security vulnerabilities in the codebase.
+# - Improves code quality by detecting common coding issues.
+# - Supports multiple programming languages for comprehensive analysis.
+# - Integrates seamlessly with GitHub Actions for automated scanning.
+#
+# Workflow Details:
+# - The schedule block in your workflow is configured to trigger the workflow weekly on weekends.
+# - Configured to analyze the primary language of the repository.
+# - Includes custom build steps for compiled languages.
+# - Feel free to customize this workflow to suit your project's or repository's specific needs.
+
+name: "CodeQL Analysis for TypeScript"
+
+on:
+  push:
+    branches:
+      - lovable-design  # Trigger on pushes to the default branch
+  pull_request:
+    branches:
+      - lovable-design  # Trigger on pull requests targeting the default branch
+  schedule:
+    - cron: '0 15 * * 0'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  security-events: write
+
+jobs:
+  codeql-analysis:
+    name: CodeQL Scan for TypeScript
+    runs-on: 
+      group: GHAS
+      labels: [ghas]
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: typescript
+          queries: security-and-quality
+          build-mode: none
+      
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:typescript"
+        continue-on-error: true
+    
